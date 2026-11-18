@@ -1,0 +1,72 @@
+[
+  {
+    "name": "疾风",
+    "position": "上单",
+    "atk": 80,
+    "defense": 160,
+    "mastery": 0
+  },
+  {
+    "name": "啊",
+    "position": "中单",
+    "atk": 89,
+    "defense": 61,
+    "mastery": 8
+  },
+  {
+    "name": "盖伦",
+    "position": "上单",
+    "atk": 80,
+    "defense": 90,
+    "mastery": 0
+  },
+  {
+    "name": "2",
+    "position": "上单",
+    "atk": 100,
+    "defense": 309,
+    "mastery": 800
+  },
+  {
+    "name": "啊",
+    "position": "上单",
+    "atk": 89,
+    "defense": 61,
+    "mastery": 8
+  },
+  {
+    "name": "零",
+    "position": "上单",
+    "atk": 80,
+    "defense": 70,
+    "mastery": 90
+  },
+  {
+    "name": "8",
+    "position": "上单",
+    "atk": 90,
+    "defense": 80,
+    "mastery": 80
+  },
+  {
+    "name": "8",
+    "position": "上单",
+    "atk": 90,
+    "defense": 90,
+    "mastery": 90
+  },
+  {
+    "name": "1",
+    "position": "上单",
+    "atk": 90,
+    "defense": 90,
+    "mastery": 90
+  },
+  {
+    "name": "1",
+    "position": "上单",
+    "atk": 90,
+    "defense": 90,
+    "mastery": 90
+  }
+]
