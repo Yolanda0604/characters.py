@@ -1,0 +1,38 @@
+[
+  {
+    "name": "疾风剑豪",
+    "position": "中单",
+    "atk": 95,
+    "defense": 60,
+    "mastery": 88,
+    "wins": 32,
+    "games": 41
+  },
+  {
+    "name": "暴走萝莉",
+    "position": "ADC",
+    "atk": 90,
+    "defense": 55,
+    "mastery": 80,
+    "wins": 28,
+    "games": 40
+  },
+  {
+    "name": "曙光女神",
+    "position": "辅助",
+    "atk": 50,
+    "defense": 88,
+    "mastery": 82,
+    "wins": 26,
+    "games": 38
+  },
+  {
+    "name": "武器大师",
+    "position": "上单",
+    "atk": 150,
+    "defense": 200,
+    "mastery": 90,
+    "wins": 0,
+    "games": 0
+  }
+]

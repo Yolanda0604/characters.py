@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>峡谷英雄榜</title>
+<style>
+:root{
+  --bg:#0b0e1a;--bg2:#141a33;--panel:#1a2142;--line:#2c3560;
+  --gold:#f0b429;--gold2:#ffd966;--purple:#7c5cff;--cyan:#38e1ff;
+  --ink:#e8ecff;--muted:#8b93b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif;}
+body{background:radial-gradient(1200px 600px at 80% -10%,#26306b 0%,transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,#3a1e5e 0%,transparent 55%),
+             var(--bg);
+     color:var(--ink);min-height:100vh;}
+/* 星点粒子背景（纯 CSS） */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(1px 1px at 20% 30%,#ffffff88,transparent),
+    radial-gradient(1px 1px at 70% 60%,#38e1ff66,transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%,#f0b42966,transparent),
+    radial-gradient(1px 1px at 85% 20%,#ffffff55,transparent),
+    radial-gradient(1px 1px at 10% 70%,#7c5cff66,transparent);
+  animation:twinkle 4s ease-in-out infinite alternate;}
+@keyframes twinkle{from{opacity:.4}to{opacity:1}}
+.top{padding:30px 36px 22px;text-align:center;}
+.top h1{font-size:30px;letter-spacing:6px;
+  background:linear-gradient(90deg,var(--gold2),var(--gold),var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 30px rgba(240,180,41,.25);}
+.top p{color:var(--muted);margin-top:8px;font-size:13px;letter-spacing:2px;}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 40px;}
+.panel{background:linear-gradient(160deg,var(--panel),#151b38);
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  margin-bottom:16px;box-shadow:0 6px 24px rgba(0,0,0,.35);}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.toolbar input,.toolbar select{background:#0f1430;border:1px solid var(--line);
+  border-radius:8px;padding:9px 10px;font-size:13px;color:var(--ink);outline:none;}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(56,225,255,.35);}
+.toolbar input[type=number]{width:74px;}
+.btn{background:linear-gradient(135deg,#3b3f8f,#2a2e63);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,92,255,.4);}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#c98a0a);color:#1a1200;
+  border:none;font-weight:700;box-shadow:0 0 16px rgba(240,180,41,.35);}
+.btn.ghost{background:transparent;color:var(--muted);}
+/* 对战预测区 */
+.battle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.bt-title{font-weight:700;color:var(--gold);}
+.vs{font-weight:900;color:#ff5c7a;}
+.battle select{padding:8px 12px;border-radius:8px;border:1px solid #3a4266;background:#1c2240;color:#fff;}
+.bt-result{width:100%;margin-top:8px;padding:10px 14px;border-radius:10px;background:#151a33;border:1px dashed #3a4266;font-size:14px;color:#cfe3ff;}
+/* match 彩蛋 tab */
+.bt-tabs{display:flex;gap:6px;margin-left:auto;}
+.bt-tab{font-size:11px;padding:3px 10px;border-radius:8px;border:1px solid #3a4266;color:var(--muted);cursor:pointer;background:transparent;}
+.bt-tab.on{background:var(--gold);color:#1a1200;border-color:var(--gold);font-weight:700;}
+/* 公式实验室 */
+.lab details{color:var(--muted);font-size:13px;}
+.lab summary{cursor:pointer;letter-spacing:1px;user-select:none;}
+.lab summary:hover{color:var(--cyan);}
+.lab .sliders{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px;align-items:center;}
+.lab .sl{display:flex;flex-direction:column;gap:4px;font-size:12px;}
+.lab .sl b{color:var(--cyan);font-size:14px;}
+.lab input[type=range]{width:150px;accent-color:var(--gold);}
+/* 榜单卡片 */
+.list{display:flex;flex-direction:column;gap:12px;}
+.hero{background:linear-gradient(160deg,var(--panel),#121735);
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  display:flex;gap:14px;align-items:center;
+  animation:rise .5s ease both;box-shadow:0 4px 16px rgba(0,0,0,.3);
+  transition:transform .2s,box-shadow .2s;}
+.hero:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(56,225,255,.15);}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rank{width:30px;font-weight:800;font-size:18px;text-align:center;color:var(--muted);}
+.hero:nth-child(1) .rank{color:var(--gold);text-shadow:0 0 10px rgba(240,180,41,.6);}
+.hero:nth-child(2) .rank{color:#cfd8ff;}
+.hero:nth-child(3) .rank{color:#d29a6b;}
+.avatar{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:700;font-size:22px;flex-shrink:0;
+  box-shadow:0 0 14px rgba(0,0,0,.4) inset,0 0 12px rgba(124,92,255,.25);}
+.info{flex:1;min-width:0;}
+.info .name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;}
+.info .sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.welcome{font-size:11px;color:var(--gold2);margin-top:3px;}
+.sign{font-size:11px;color:#8be9fd;margin-top:2px;font-style:italic;}
+.tags{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;}
+.tag{font-size:10px;border-radius:6px;padding:2px 8px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:700;}
+.power{height:8px;background:#0f1430;border-radius:6px;margin-top:8px;overflow:hidden;}
+.power i{display:block;height:100%;border-radius:6px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan));
+  box-shadow:0 0 10px rgba(56,225,255,.55);
+  transition:width .8s cubic-bezier(.2,.8,.2,1);}
+.right{display:flex;align-items:center;gap:10px;}
+.tier{font-size:11px;border-radius:6px;padding:4px 12px;color:#fff;font-weight:700;
+  box-shadow:0 0 12px currentColor;}
+.pwr{font-size:20px;font-weight:800;color:var(--cyan);text-shadow:0 0 12px rgba(56,225,255,.5);min-width:34px;text-align:right;}
+/* MVP 皇冠 */
+.mvp{position:relative;background:linear-gradient(135deg,var(--gold),#d99a08);
+  color:#241800;font-size:11px;border-radius:6px;padding:3px 9px;font-weight:800;
+  box-shadow:0 0 14px rgba(240,180,41,.7);animation:crown 1.6s ease-in-out infinite;}
+@keyframes crown{0%,100%{box-shadow:0 0 8px rgba(240,180,41,.5)}50%{box-shadow:0 0 22px rgba(240,180,41,.95)}}
+.mvp::before{content:"👑";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:13px;}
+/* ✨AI 台词按钮 */
+.talk-btn{background:transparent;border:1px solid var(--purple);color:#cabdff;
+  border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;transition:all .15s;}
+.talk-btn:hover{background:var(--purple);color:#fff;box-shadow:0 0 12px rgba(124,92,255,.6);}
+.talk-btn:disabled{opacity:.5;cursor:wait;}
+/* 台词气泡 */
+#talkbox{display:none;margin-bottom:16px;position:relative;
+  background:linear-gradient(135deg,#2a1e54,#1a2142);border:1px solid var(--purple);
+  border-radius:14px;padding:14px 18px;font-size:14px;color:#efeaff;
+  box-shadow:0 0 24px rgba(124,92,255,.3);}
+#talkbox .who{font-size:11px;color:var(--purple);letter-spacing:2px;margin-bottom:6px;}
+#talkbox .txt::after{content:"▌";animation:blink 1s steps(1) infinite;color:var(--cyan);}
+@keyframes blink{50%{opacity:0}}
+/* 声波动画 */
+.wave{display:none;align-items:flex-end;gap:3px;height:22px;margin-left:10px;}
+.wave i{width:4px;background:linear-gradient(180deg,var(--cyan),var(--purple));border-radius:2px;
+  animation:wv 0.9s ease-in-out infinite;}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}
+.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{0%,100%{height:6px}50%{height:22px}}
+.playing .wave{display:inline-flex;}
+audio{height:34px;margin:0;width:100%;background:#0f1430;border-radius:8px;}
+.muted{color:var(--muted);font-size:12px;text-align:center;padding:30px 0;}
+.audio-row{display:flex;align-items:center;}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>⚔ 峡谷英雄榜</h1>
+  <p>录入英雄 → 自动算战力 · 定段位 · 选MVP · 语音播报榜单</p>
+</div>
+<div class="wrap">
+  <div class="panel toolbar">
+    <input id="name" placeholder="英雄名，如：疾风剑豪">
+    <select id="pos">
+      <option>上单</option><option>打野</option><option>中单</option>
+      <option>ADC</option><option>辅助</option>
+    </select>
+    <input type="number" id="atk" placeholder="攻击" min="0" max="100">
+    <input type="number" id="def" placeholder="防御" min="0" max="100">
+    <input type="number" id="mas" placeholder="熟练度" min="0" max="100">
+    <button class="btn" onclick="addHero()">录入英雄</button>
+    <button class="btn gold" onclick="speakBoard()">🔊 播报榜单</button>
+    <button class="btn ghost" onclick="loadList()">刷新</button>
+  </div>
+  <div class="panel lab">
+    <details>
+      <summary>⚙️ 公式实验室 · 调权重看榜单变化</summary>
+      <div class="sliders">
+        <div class="sl">攻击权重 <b id="wAtkV">40%</b>
+          <input type="range" id="wAtk" min="0" max="100" value="40" oninput="wAtkV.textContent=this.value+'%'"></div>
+        <div class="sl">防御权重 <b id="wDefV">30%</b>
+          <input type="range" id="wDef" min="0" max="100" value="30" oninput="wDefV.textContent=this.value+'%'"></div>
+        <div class="sl">熟练度权重 <b id="wMasV">30%</b>
+          <input type="range" id="wMas" min="0" max="100" value="30" oninput="wMasV.textContent=this.value+'%'"></div>
+        <button class="btn gold" onclick="recalc()">重算榜单</button>
+        <button class="btn ghost" onclick="loadList()">恢复默认</button>
+      </div>
+    </details>
+  </div>
+  <div class="panel battle">
+    <span class="bt-title">⚔️ 对战预测</span>
+    <select id="ba"></select>
+    <span class="vs">VS</span>
+    <select id="bb"></select>
+    <button class="btn" onclick="battle('if')">开战预测</button>
+    <button class="btn ghost" onclick="banpick()">🧠 BP助手</button>
+    <div class="bt-tabs">
+      <span class="bt-tab on" id="tabIf" onclick="battle('if')">if 版</span>
+      <span class="bt-tab" id="tabMatch" onclick="battle('match')">match 版 ✨彩蛋</span>
+    </div>
+    <div class="bt-result" id="btResult">选两个英雄，点「开战预测」——写完对战预测后，右边两个页签是同一场战况的两种写法</div>
+  </div>
+  <div id="talkbox"><div class="who">✨ AI 解说 · 讯飞星火</div><div class="txt" id="talktxt"></div></div>
+  <div class="panel audio-row">
+    <audio id="au" controls></audio>
+    <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="muted" id="empty" style="display:none">榜单还空着，录一个英雄吧！</div>
+</div>
+<script>
+const colors=["#5b4bc4","#2f6fd6","#00897B","#c2573c","#7c5cff","#b0447c"];
+const tierColor={王者:"#C2185B",宗师:"#6A1B9A",大师:"#7B1FA2",钻石:"#0277BD",铂金:"#00897B",青铜:"#8D6E63"};
+async function api(url,opt){
+  const r=await fetch(url,opt);
+  return r.json();
+}
+function card(h,i){
+  const c=colors[i%colors.length];
+  const nm=h.name||'?', pwr=h.power||0, tier=h.tier||'?';
+  const mv=h.mvp?'<span class="mvp">MVP</span>':'';
+  const delay=(i*0.08).toFixed(2);
+  return `<div class="hero" style="animation-delay:${delay}s">
+    <div class="rank">${i+1}</div>
+    <div class="avatar" style="background:${c}">${nm.charAt(0)}</div>
+    <div class="info">
+      <div class="name">${nm} ${mv}</div>
+      <div class="sub">${h.position||'?'}</div>
+      <div class="welcome">${h.welcome||''}</div>
+      ${h.sign?`<div class="sign">✍ ${h.sign}</div>`:''}
+      ${(h.tags&&h.tags.length)?`<div class="tags">${h.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
+      <div class="power"><i style="width:0%" data-w="${Math.min(pwr,100)}"></i></div>
+    </div>
+    <div class="right">
+      <button class="talk-btn" onclick='heroTalk(${JSON.stringify(nm)},${JSON.stringify(h.position||"?")},${pwr},${JSON.stringify(tier)},this)'>✨ 台词</button>
+      <span class="tier" style="background:${tierColor[tier]||'#5a638c'}">${tier}</span>
+      <b class="pwr">${pwr}</b>
+    </div>
+  </div>`;
+}
+function animateBars(){
+  document.querySelectorAll('.power i').forEach(el=>{
+    setTimeout(()=>{el.style.width=el.dataset.w+'%';},60);
+  });
+}
+function render(heroes){
+  const list=document.getElementById('list');
+  list.innerHTML=heroes.map(card).join('');
+  document.getElementById('empty').style.display=heroes.length?'none':'block';
+  animateBars();
+  fillBattle(heroes);
+}
+/* ⚔️ 对战预测：下拉框填充 + 开战 + BP助手 */
+function fillBattle(heroes){
+  const opts=heroes.map(h=>`<option>${h.name}</option>`).join('');
+  document.getElementById('ba').innerHTML=opts;
+  document.getElementById('bb').innerHTML=opts;
+}
+async function battle(mode){
+  mode=mode||'if';
+  const a=document.getElementById('ba').value, b=document.getElementById('bb').value;
+  const r=document.getElementById('btResult');
+  if(a===b){r.textContent='同一个英雄怎么打？换两个试试。';return;}
+  document.getElementById('tabIf').classList.toggle('on',mode==='if');
+  document.getElementById('tabMatch').classList.toggle('on',mode==='match');
+  const url=mode==='match'?'/api/battle_match':'/api/battle';
+  const d=await api(`${url}?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+  const tag=mode==='match'?'【match 版】':'【if 版】';
+  r.textContent=tag+(d.text||d.error||'今天还没开战场（写完对战预测就有了）');
+}
+async function banpick(){
+  const a=document.getElementById('ba').value;
+  const r=document.getElementById('btResult');
+  const d=await api(`/api/banpick?name=${encodeURIComponent(a)}`);
+  r.textContent=d.tip||'BP 助手还在等一位同学把它写出来（挑战档）';
+}
+async function loadList(){
+  const d=await api('/api/heroes');
+  render(d.heroes);
+}
+async function addHero(){
+  const body={name:document.getElementById('name').value,
+    position:document.getElementById('pos').value,
+    atk:document.getElementById('atk').value,
+    defense:document.getElementById('def').value,
+    mastery:document.getElementById('mas').value};
+  if(!body.name){alert('填个英雄名！');return;}
+  await api('/api/heroes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  document.getElementById('name').value='';
+  loadList();
+}
+async function speakBoard(){
+  const d=await api('/api/board?say=1');
+  render(d.heroes);
+  if(d.audio){const au=document.getElementById('au');au.src=d.audio;au.play();}
+}
+/* ⚙️ 公式实验室：调权重重算 */
+async function recalc(){
+  const body={w_atk:wAtk.value/100,w_def:wDef.value/100,w_mas:wMas.value/100};
+  const d=await api('/api/heroes/recalc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  render(d.heroes);
+}
+/* ✨ AI 出场台词：星火生成 + 打字机显示 + TTS 播报 */
+async function heroTalk(name,pos,power,tier,btn){
+  btn.disabled=true;btn.textContent='生成中…';
+  const box=document.getElementById('talkbox'),txt=document.getElementById('talktxt');
+  box.style.display='block';txt.textContent='';
+  try{
+    const d=await api('/api/hero/talk',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:name,position:pos,power:power,tier:tier})});
+    typewriter(txt,d.talk||'……');
+    if(d.audio){const au=document.getElementById('au');au.src=d.audio;au.play();}
+  }catch(e){txt.textContent='网络开了个小差，稍后再试';}
+  btn.disabled=false;btn.textContent='✨ 台词';
+}
+function typewriter(el,text){
+  let i=0;
+  const t=setInterval(()=>{
+    el.textContent=text.slice(0,++i);
+    if(i>=text.length)clearInterval(t);
+  },45);
+}
+/* 播放时显示声波动画 */
+const au=document.getElementById('au');
+au.addEventListener('play',()=>document.querySelector('.audio-row').classList.add('playing'));
+au.addEventListener('pause',()=>document.querySelector('.audio-row').classList.remove('playing'));
+au.addEventListener('ended',()=>document.querySelector('.audio-row').classList.remove('playing'));
+loadList();
+</script>
+</body>
+</html>
